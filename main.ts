@@ -1,9 +1,13 @@
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
-const entry = readFileSync(join(scriptDir, "entry.txt"), "utf-8");
+const source = join(scriptDir, "entry.txt");
+if (!existsSync(source)) {
+  throw new Error(`entry.txt missing next to main.ts (looked in ${scriptDir})`);
+}
+const entry = readFileSync(source, "utf-8");
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
